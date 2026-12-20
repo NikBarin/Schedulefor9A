@@ -1,662 +1,833 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-    <!-- Yandex.Metrika counter -->
-<script type="text/javascript">
-    (function(m,e,t,r,i,k,a){
-        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-        m[i].l=1*new Date();
-        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=113659272', 'ym');
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Новогодний СиГейм</title>
+<style>
+:root{
+ --bg:#0b141b;--paper:#172630;--ink:#edf5f1;--muted:#a3b4b0;
+ --green:#214d42;--green2:#397c65;--mint:#1f3a35;--gold:#e8c77c;
+ --line:#2b4149;--red:#c95f53;--blue:#477da5;--shadow:0 16px 38px rgba(0,0,0,.28)
+}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0}
+body{min-height:100svh;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif}
+.snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:7;opacity:.82}
+.flake{position:absolute;top:-12px;display:block;border-radius:50%;background:#f8ffff;
+ box-shadow:0 0 5px 1px rgba(218,245,255,.55);animation:fall linear infinite;will-change:transform}
+@keyframes fall{0%{transform:translate3d(0,-2vh,0)}100%{transform:translate3d(var(--drift),112vh,0)}}
+header.brand{height:58px;display:flex;align-items:center;padding:0 clamp(18px,3vw,48px);font-size:15px;font-weight:900;letter-spacing:.18em;color:var(--green);position:relative;z-index:1}
+.brand-snow{color:#d39b37;margin-left:9px}
+main{height:calc(100svh - 58px);width:100%;max-width:none;margin:0;padding:0 clamp(14px,2.2vw,34px) 20px;display:flex;flex-direction:column;gap:16px;position:relative;z-index:1}
+.toolbar{display:flex;align-items:stretch;gap:16px;flex:0 0 auto}
+.teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
+.team{min-width:0;min-height:94px;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:1fr auto;align-items:center;column-gap:13px;padding:13px 20px;border:1px solid var(--line);border-radius:18px;background:var(--paper);color:var(--ink);cursor:pointer;text-align:left;transition:transform .18s,border-color .18s,box-shadow .18s;box-shadow:0 4px 14px rgba(28,55,43,.045)}
+.team:hover{transform:translateY(-2px);border-color:#9bbba7;box-shadow:var(--shadow)}
+.team.active{border:2px solid var(--green2);padding:12px 19px;background:#fafff9}
+.team .team-icon{grid-row:1/3;font-size:clamp(23px,2.5vw,34px)}
+.team .name{font-size:clamp(12px,1.2vw,16px);font-weight:800;align-self:end;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team .points{grid-column:3;grid-row:1/3;color:var(--green);font-size:clamp(28px,3vw,42px);font-weight:850;line-height:1;font-variant-numeric:tabular-nums}
+.team .unit{font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;align-self:start}
+.tools{display:none}
+input,select{background:white;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+input{width:82px}
+button{font:inherit;cursor:pointer}
+.smallbtn{align-self:center;white-space:nowrap;border:1px solid #d5dfd4;border-radius:12px;padding:11px 15px;color:var(--green);background:var(--paper);font-weight:700}
+.smallbtn:hover{background:#e8f1e9}
+.board-wrap{flex:1 1 auto;min-height:0;padding:10px;border:1px solid #e0e5db;border-radius:22px;background:#e9e9df;box-shadow:inset 0 1px 2px #ffffff,0 8px 26px rgba(30,55,43,.06)}
+.board{height:100%;display:grid;grid-template-columns:minmax(260px,2.25fr) repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:9px}
+.category{min-height:0;display:flex;align-items:center;text-align:left;padding:clamp(12px,1.7vw,25px);border-radius:14px;background:var(--green);color:#fffdf5;border:0;font-size:clamp(14px,1.45vw,20px);font-weight:800;line-height:1.25;box-shadow:inset 0 -3px rgba(0,0,0,.12)}
+.cell{min-width:0;min-height:0;border-radius:14px;border:1px solid #d5e0d4;background:var(--paper);color:var(--green);font-size:clamp(24px,3vw,44px);font-weight:850;letter-spacing:-.04em;transition:background .16s,transform .16s,box-shadow .16s}
+.cell:hover:not(:disabled){transform:translateY(-2px);background:#f8fffa;box-shadow:0 8px 20px rgba(23,75,59,.12);border-color:#8eb29b}
+.cell:disabled{background:#dfe5dc;color:#9da99f;border-color:#dfe5dc;text-decoration:line-through;cursor:default;box-shadow:none}
+.trees{display:none}
+.modal{position:fixed;inset:0;z-index:8;display:none;place-items:center;padding:18px;background:rgba(15,35,27,.62);backdrop-filter:blur(7px)}
+.modal.open{display:grid}
+.dialog{width:min(720px,100%);position:relative;padding:clamp(26px,5vw,48px);border-radius:24px;text-align:center;background:var(--paper);color:var(--ink);border:1px solid #fff;box-shadow:0 28px 90px #071b1470}
+.close{position:absolute;right:17px;top:11px;border:0;background:none;color:#718078;font-size:30px}
+.qcat{color:var(--green2);text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:850}
+.qvalue{color:#b17b22;font-weight:900;font-size:22px;margin:12px}
+.question{font-size:clamp(22px,3.8vw,36px);line-height:1.3;margin:22px 0}
+.answer{display:none;padding:15px;margin:0 0 20px;border-radius:13px;background:#e5f2e8;border:1px solid #c5dfca;color:#245b3c;font-size:19px}
+.answer.show{display:block}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.action{border:0;border-radius:12px;padding:13px 19px;font-weight:800}
+.reveal{background:var(--green);color:white}.correct{background:#d9efdf;color:#205d3b}.incorrect{background:#f8dfdb;color:#873b34}
+footer,.score-hint{display:none}
+.bottom-actions{display:flex;justify-content:flex-end;flex:0 0 auto}
+.score-edit{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.score-edit input{width:125px;text-align:center;font-size:20px;padding:12px}
+.score-dialog{max-width:500px}
+@media(max-width:760px){
+ body{overflow:auto}
+ header.brand{height:48px}
+ main{height:auto;min-height:calc(100svh - 48px);padding:0 10px 12px;gap:10px}
+ .toolbar{gap:8px}.teams{gap:6px}
+ .team{min-height:78px;padding:9px 7px;grid-template-columns:auto 1fr;column-gap:5px;border-radius:12px}
+ .team.active{padding:8px 6px}
+ .team .team-icon{font-size:19px}.team .name{font-size:10px}.team .points{grid-column:2;grid-row:2;font-size:24px}.team .unit{display:none}
+ .board-wrap{padding:5px;border-radius:14px;overflow-x:auto}
+ .board{min-width:760px;min-height:540px;grid-template-columns:minmax(260px,2.25fr) repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:5px}
+ .category{padding:8px;font-size:12px;border-radius:9px}
+ .cell{font-size:22px;border-radius:9px}
+ .smallbtn{font-size:11px;padding:9px}
+ .bottom-actions{margin-top:0}
+}
+@media(min-width:761px) and (max-height:700px){
+ header.brand{height:42px}
+ main{height:calc(100svh - 42px);gap:10px;padding-bottom:12px}
+ .team{min-height:76px;padding:9px 16px}
+ .team.active{padding:8px 15px}
+ .board-wrap{padding:7px}.board{gap:6px}
+}
 
-    ym(113659272, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
-</script>
-<noscript><div><img src="https://mc.yandex.ru/watch/113659272" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
-<!-- /Yandex.Metrika counter -->
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>РАСПИСАШКА 9А 📅</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="icon" href="favicon.ico" sizes="any">
-    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png">
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-    <link rel="manifest" href="icons/site.webmanifest">
-    <meta name="theme-color" content="#0c0f16">
+/* Dark winter palette */
+body{background:radial-gradient(ellipse at 50% -20%,#263d48 0%,#101e27 48%,#091219 100%);color:var(--ink)}
+header.brand{color:#e3f1ed}
+.team{background:linear-gradient(145deg,#1d303a,#14242d);color:var(--ink);border-color:#314851;box-shadow:0 5px 18px rgba(0,0,0,.18)}
+.team:hover{border-color:#6a9c8b;box-shadow:var(--shadow)}
+.team.active{background:linear-gradient(145deg,#24463f,#192f32);border-color:#7bb99b}
+.team .points{color:#c6ead5}
+.team .unit{color:#9db5ae}
+.board-wrap{background:#101d25;border-color:#2b4149;box-shadow:inset 0 1px 2px rgba(255,255,255,.04),0 8px 26px rgba(0,0,0,.22)}
+.category{background:linear-gradient(145deg,#285b4c,#1a4038);color:#f3fbf7;box-shadow:inset 0 -3px rgba(0,0,0,.18)}
+.cell{background:linear-gradient(145deg,#1b303a,#172831);border-color:#304851;color:#d9f0e5}
+.cell:hover:not(:disabled){background:linear-gradient(145deg,#294b4d,#1d393d);border-color:#75a995;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.cell:disabled{background:#202d33;color:#64777a;border-color:#29383e}
+.smallbtn{border-color:#344b53;color:#dcece5;background:#172832}
+.smallbtn:hover{background:#25413f}
+.dialog{background:linear-gradient(145deg,#1d3039,#14232c);color:#edf5f1;border-color:#40545a}
+.close{color:#a9bfba}
+.qcat{color:#9fd4b8}
+.qvalue{color:#f0d18a}
+.answer{background:#203d36;border-color:#3b6654;color:#d4f1dc}
+.reveal{background:#397c65;color:white}
+.correct{background:#24543d;color:#d9f5e1}
+.incorrect{background:#633936;color:#ffe1dc}
+input,select{background:#102029;color:#f2f7f4;border-color:#3a525b}
+.score-question{color:#eaf3ef}
+
+/* Balanced board typography */
+.board{align-items:stretch;justify-items:stretch}
+.category{
+ width:100%;height:100%;min-width:0;min-height:0;
+ display:flex;align-items:center;justify-content:center;
+ text-align:center;overflow-wrap:anywhere;hyphens:auto;
+ padding:clamp(8px,1.15vw,18px);
+ font-size:clamp(13px,1.35vw,19px);line-height:1.18;
+}
+.cell{
+ width:100%;height:100%;min-width:0;min-height:0;
+ display:flex;align-items:center;justify-content:center;
+ padding:0;text-align:center;line-height:1;
+ font-size:clamp(24px,3vw,44px);
+}
+.team{min-width:0}
+.team .name{min-width:0;line-height:1.2}
+@media(max-width:760px){
+ .category{font-size:11px;line-height:1.15;padding:6px;overflow-wrap:anywhere}
+ .cell{font-size:22px}
+}
+
+/* Teams: name and score are the visual focus */
+.team{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:7px;min-height:clamp(112px,15vh,164px);
+ padding:14px 18px;text-align:center;
+}
+.team.active{padding:13px 17px}
+.team .team-icon{display:none!important}
+.team .name{
+ display:flex;align-items:center;justify-content:center;
+ width:100%;min-width:0;min-height:1.2em;
+ white-space:normal;overflow:visible;text-overflow:clip;
+ overflow-wrap:anywhere;word-break:normal;hyphens:auto;
+ text-align:center;font-size:clamp(19px,2.1vw,30px);
+ line-height:1.12;font-weight:850;letter-spacing:-.025em;
+}
+.team .points{
+ display:block;width:100%;grid-column:auto;grid-row:auto;
+ text-align:center;font-size:clamp(38px,5vw,66px);
+ line-height:.98;font-weight:900;letter-spacing:-.045em;
+ font-variant-numeric:tabular-nums;
+}
+.team .unit{display:none}
+.category{
+ justify-content:center;align-items:center;
+ width:100%;height:100%;min-width:0;min-height:0;
+ padding:clamp(8px,1.3vw,20px);
+ font-size:clamp(14px,1.65vw,23px);
+ line-height:1.16;font-weight:850;
+ text-align:center;white-space:normal;
+ overflow-wrap:anywhere;word-break:normal;hyphens:auto;
+}
+@media(max-width:760px){
+ .team{min-height:92px;padding:8px 5px;gap:5px}
+ .team.active{padding:7px 4px}
+ .team .name{font-size:clamp(13px,3vw,18px);line-height:1.08}
+ .team .points{font-size:clamp(28px,6vw,40px)}
+ .category{font-size:11px;line-height:1.12;padding:5px}
+}
+
+/* Команда-лидер по текущему счёту */
+.team.leader{
+  border:2px solid #e8c66f;
+  background:linear-gradient(145deg,#34483d,#20352f);
+  box-shadow:0 0 0 2px rgba(232,198,111,.18),0 8px 26px rgba(211,166,65,.2);
+}
+.team.leader .points{color:#f2d47e}
+.team.leader .name::after{
+  content:"  ★";
+  color:#f2d47e;
+  white-space:nowrap;
+}
+/* Team cards: team name on the left, score on the right */
+header.brand{display:none!important}
+main{height:100svh;padding-top:clamp(12px,2vh,24px)}
+.toolbar{width:100%}
+.teams{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.team{
+ display:flex;flex-direction:row;align-items:center;justify-content:space-between;
+ gap:12px;min-height:clamp(96px,13vh,140px);padding:16px clamp(14px,2vw,28px);
+ text-align:left;
+}
+.team.active{padding:15px calc(clamp(14px,2vw,28px) - 1px)}
+.team .name{
+ flex:1 1 auto;width:auto;min-width:0;min-height:0;
+ justify-content:flex-start;text-align:left;
+ font-size:clamp(18px,2vw,29px);line-height:1.12;
+ overflow-wrap:anywhere;white-space:normal;
+}
+.team .points{
+ flex:0 0 auto;width:auto;min-width:2ch;
+ text-align:right;font-size:clamp(38px,4.6vw,64px);
+ line-height:1;font-weight:900;
+}
+.category{
+ cursor:pointer;position:relative;
+}
+.category:hover{filter:brightness(1.13);outline:2px solid rgba(166,220,190,.45);outline-offset:-3px}
+.category:focus-visible{outline:3px solid #e8c77c;outline-offset:2px}
+@media(max-width:760px){
+ main{height:auto;min-height:100svh;padding-top:8px}
+ .teams{grid-template-columns:1fr;gap:7px}
+ .team{min-height:64px;padding:8px 13px}
+ .team.active{padding:7px 12px}
+ .team .name{font-size:clamp(16px,4vw,21px)}
+ .team .points{font-size:clamp(29px,7vw,39px)}
+ .board-wrap{min-height:540px}
+}
+
+.answer-team-label{display:block;margin:4px 0 8px;color:#a9bfba;font-size:13px;font-weight:750;letter-spacing:.04em}
+.answer-team{display:block;width:min(360px,100%);margin:0 auto 18px;padding:13px 16px;border:1px solid #55766b;border-radius:12px;background:#102029;color:#f2f7f4;font:700 17px inherit;text-align:center;cursor:pointer}
+.answer-team:focus{outline:2px solid #9fd4b8;outline-offset:2px}
+
+/* Full-screen question experience */
+#modal{padding:0;background:rgba(4,10,15,.94);backdrop-filter:blur(16px)}
+#modal .dialog{
+ width:100vw;height:100dvh;max-width:none;max-height:none;
+ border:0;border-radius:0;padding:clamp(28px,5vw,76px);
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ overflow-y:auto;background:radial-gradient(ellipse at 50% 0%,#29414b 0%,#182a34 48%,#101d26 100%);
+}
+#modal .close{position:fixed;right:26px;top:18px;font-size:42px;z-index:3}
+#modal .qcat{font-size:clamp(13px,1.3vw,18px)}
+#modal .qvalue{font-size:clamp(17px,1.8vw,24px);margin:14px 0}
+#modal .question{
+ width:min(1100px,100%);font-size:clamp(28px,4.1vw,58px);
+ line-height:1.2;font-weight:850;text-align:center;margin:20px auto 28px;
+}
+#modal .answer-team-label{margin:0 0 7px}
+#modal .answer-team{margin-bottom:20px}
+.choice-grid{
+ width:min(1100px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:14px;margin:0 auto 24px;
+}
+.choice{
+ min-height:clamp(76px,11vh,125px);padding:18px 22px;
+ display:flex;align-items:center;justify-content:center;text-align:center;
+ border:1px solid #45616a;border-radius:18px;
+ background:linear-gradient(145deg,#213944,#192c35);
+ color:#f0f7f4;font-size:clamp(17px,2vw,27px);font-weight:750;
+ line-height:1.25;overflow-wrap:anywhere;transition:background .16s,border-color .16s,transform .16s;
+}
+.choice:hover{transform:translateY(-2px);border-color:#9ac9b1;background:#2a4a4b}
+.choice.selected{border:2px solid #e8c77c;background:#3a453d;color:#fff4d7}
+.choice.correct-choice{border:2px solid #79d59b;background:#204d3b;color:#e5ffeb}
+.choice.wrong-choice{border:2px solid #d87870;background:#512f34;color:#ffe6e3}
+.choice:disabled{cursor:default}
+#modal .actions{gap:12px}
+#modal .action{font-size:clamp(15px,1.5vw,20px);padding:15px 25px}
+@media(max-width:650px){
+ #modal .dialog{padding:64px 16px 24px}
+ #modal .close{right:12px;top:8px}
+ #modal .question{font-size:clamp(24px,7vw,36px);margin:14px auto 18px}
+ .choice-grid{grid-template-columns:1fr;gap:9px}
+ .choice{min-height:62px;padding:13px;font-size:17px;border-radius:13px}
+ #modal .answer-team{margin-bottom:12px}
+}
+
+/* Question screen: points on the left, question on the right */
+#modal .dialog{
+ width:100vw;height:100dvh;max-width:none;max-height:none;
+ border:0;border-radius:0;padding:clamp(22px,3.2vw,52px);
+ display:grid;
+ grid-template-columns:minmax(180px,.72fr) minmax(0,2.4fr);
+ grid-template-rows:auto auto auto minmax(0,1fr) auto auto;
+ grid-template-areas:"category prompt" "points prompt" "team team" "answers answers" "footer footer" "next next";
+ align-items:start;align-content:stretch;justify-items:stretch;
+ gap:clamp(10px,1.5vh,18px);
+ overflow-y:auto;
+ background:radial-gradient(ellipse at 75% 0%,#29414b 0%,#182a34 48%,#101d26 100%);
+}
+#modal .close{position:fixed;right:24px;top:14px;font-size:42px;z-index:5}
+#modal .qcat{grid-area:category;align-self:start;justify-self:start;font-size:clamp(12px,1vw,16px);margin-top:5px}
+#modal .qvalue{grid-area:points;align-self:start;justify-self:start;margin:0;font-size:clamp(27px,3.2vw,48px);font-weight:900;color:#f0d18a}
+#modal .question{grid-area:prompt;align-self:center;justify-self:stretch;width:100%;margin:0;padding:clamp(16px,2vw,30px);text-align:right;font-size:clamp(32px,4.5vw,66px);line-height:1.13;font-weight:900;letter-spacing:-.025em}
+#modal .question-team{grid-area:team;display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;margin:0 0 4px;color:#dcebe5;font-size:15px;font-weight:750}
+#modal .question-team select{min-width:220px;max-width:100%;padding:11px 42px 11px 14px;border:1px solid #6b9785;border-radius:12px;background:#172b32;color:#f4fff8;font:700 16px inherit;cursor:pointer}
+#modal .question-team select:focus{outline:2px solid #9fd4b8;outline-offset:2px}
+#modal .choice-grid{grid-area:answers;align-self:stretch;justify-self:stretch;width:100%;height:100%;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(110px,1fr));gap:clamp(12px,1.8vw,24px);margin:0}
+#modal .choice{min-height:0;width:100%;height:100%;padding:clamp(16px,2vw,30px);font-size:clamp(19px,2vw,29px);line-height:1.25;border-radius:20px}
+#modal .answer{grid-area:footer;align-self:center;justify-self:stretch;margin:8px 0 0;text-align:center;font-size:clamp(16px,1.7vw,22px)}
+#modal #next-question{grid-area:next;justify-self:center;align-self:center;display:inline-flex;align-items:center;justify-content:center;min-width:190px;min-height:54px;margin:2px 0 0;padding:14px 34px;border:1px solid #9bc9ad;border-radius:14px;background:linear-gradient(135deg,#397c65,#245b4b);color:#f4fff7;font-size:clamp(17px,1.5vw,21px);font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,.24);transition:transform .16s,filter .16s,box-shadow .16s}
+#modal #next-question:hover{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 11px 26px rgba(0,0,0,.3)}
+#modal #next-question:active{transform:translateY(0)}
+#modal #next-question[hidden]{display:none}
+@media(max-width:700px){
+ #modal .dialog{padding:58px 12px 18px;grid-template-columns:110px minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto auto;grid-template-areas:"category prompt" "points prompt" "team team" "answers answers" "footer footer" "next next";gap:10px}
+ #modal .qcat{font-size:10px}
+ #modal .qvalue{font-size:clamp(22px,5vw,28px)}
+ #modal .question{font-size:clamp(23px,6vw,36px);padding:8px;text-align:right}
+ #modal .question-team{flex-wrap:wrap;gap:7px;font-size:13px}
+ #modal .question-team select{min-width:0;flex:1;padding:9px 10px;font-size:14px}
+ #modal .choice-grid{gap:8px;grid-template-rows:repeat(2,minmax(95px,1fr))}
+ #modal .choice{font-size:clamp(14px,3.5vw,19px);padding:10px;border-radius:13px}
+ #modal #next-question{min-width:160px;min-height:48px;padding:11px 26px}
+}
+</style>
+
+<style id="final-modal-layout-fix">
+/* Стабильная раскладка: вопрос слева, баллы справа, результат и управление — одной нижней строкой. */
+#modal .dialog{
+  display:grid !important;
+  grid-template-columns:minmax(0,2.4fr) minmax(150px,.72fr) !important;
+  grid-template-rows:auto auto minmax(0,1fr) auto !important;
+  grid-template-areas:"category points" "prompt points" "answers answers" "footer footer" !important;
+  align-items:stretch; gap:clamp(10px,1.5vh,18px);
+}
+#modal .qcat{grid-area:category !important;justify-self:start;text-align:left}
+#modal .qvalue{grid-area:points !important;justify-self:end;align-self:center;text-align:right}
+#modal .question{grid-area:prompt !important;justify-self:stretch;text-align:left}
+#modal .choice-grid{grid-area:answers !important;min-height:0;height:100%}
+#modal .result-row{
+  grid-area:footer !important; display:flex !important; align-items:center;
+  width:100%; min-width:0; gap:12px;
+}
+#modal .question-team{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin:0}
+#modal .question-team label{white-space:nowrap}
+#modal #question-team-select{min-width:145px;max-width:190px}
+#modal .result-row .answer{
+  display:block; flex:1 1 0; min-width:0; width:auto; margin:0;
+  padding:13px 16px; text-align:left;
+}
+#modal .result-row #next-question{
+  position:static; flex:0 0 auto; align-self:center; margin:0;
+  white-space:nowrap; min-width:145px;
+}
+@media(max-width:700px){
+  #modal .dialog{grid-template-columns:minmax(0,1fr) auto !important;grid-template-rows:auto auto minmax(0,1fr) auto !important;grid-template-areas:"category points" "prompt prompt" "answers answers" "footer footer" !important;padding:54px 14px 18px}
+  #modal .qvalue{font-size:clamp(21px,5vw,28px)}
+  #modal .result-row{flex-wrap:wrap;gap:9px}
+  #modal .question-team{width:100%;flex-wrap:wrap}
+  #modal .result-row .answer{flex:1 1 100%;order:2}
+  #modal .result-row #next-question{order:3;margin-left:auto}
+}
+</style>
 
 
-    <style>
-        :root, body[data-theme="dark"] {
-            --bg1: #0c0f16;
-            --bg2: #141a26;
-            --bg-tint1: rgba(94, 128, 191, 0.10);
-            --bg-tint2: rgba(64, 186, 161, 0.07);
-            --glass: rgba(255, 255, 255, 0.055);
-            --glass-hover: rgba(255, 255, 255, 0.10);
-            --glass-active: rgba(255, 255, 255, 0.16);
-            --border: rgba(255, 255, 255, 0.10);
-            --border-strong: rgba(255, 255, 255, 0.22);
-            --text: #e8ecf4;
-            --muted: #8b96ab;
-            --accent: #7fb5e8;
-            --green: #79c98f;
-            --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.30), 0 8px 24px rgba(0, 0, 0, 0.25);
-            --shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.30), 0 12px 32px rgba(0, 0, 0, 0.32);
-            --chip-bg: rgba(255, 255, 255, 0.06);
-        }
+<style id="result-row-final-layout">
+#modal .result-row{grid-area:footer!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:18px!important;width:100%!important;min-width:0!important;margin:0!important}
+#modal .result-row #answer{display:block!important;flex:1 1 auto!important;min-width:0!important;margin:0!important;padding:13px 16px!important;text-align:left!important;border-radius:13px!important;font-size:clamp(15px,1.35vw,20px)!important;line-height:1.35!important}
+#modal .result-row #answer:not(.show){visibility:hidden!important}
+#modal .result-controls{display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important}
+#modal .result-controls .question-team{display:flex!important;flex:0 1 auto!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;width:auto!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;color:#dcebe5!important;font-size:14px!important}
+#modal .result-controls .question-team label{white-space:nowrap!important}
+#modal .result-controls #question-team-select{width:clamp(145px,15vw,220px)!important;min-width:130px!important;max-width:220px!important;padding:12px 34px 12px 12px!important}
+#modal .result-controls #next-question{position:static!important;display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;min-width:145px!important;margin:0!important;white-space:nowrap!important}
+#modal #next-question.next-correct{background:linear-gradient(135deg,#397c65,#245b4b)!important;border-color:#9bc9ad!important}
+#modal #next-question.next-wrong{background:linear-gradient(135deg,#a94747,#762e36)!important;border-color:#e08b86!important}
+@media(max-width:700px){#modal .result-row{align-items:stretch!important;flex-direction:column!important;gap:10px!important}#modal .result-controls{width:100%!important;justify-content:flex-end!important;flex-wrap:wrap!important}#modal .result-controls .question-team{flex:1 1 auto!important;justify-content:flex-start!important}#modal .result-controls #question-team-select{width:auto!important;flex:1 1 130px!important;min-width:0!important}#modal .result-controls #next-question{min-width:112px!important}}
+</style>
 
-        body[data-theme="light"] {
-            --bg1: #eef1f6;
-            --bg2: #e2e7ef;
-            --bg-tint1: rgba(120, 150, 210, 0.10);
-            --bg-tint2: rgba(90, 190, 165, 0.08);
-            --glass: rgba(255, 255, 255, 0.62);
-            --glass-hover: rgba(255, 255, 255, 0.8);
-            --glass-active: rgba(255, 255, 255, 0.95);
-            --border: rgba(20, 40, 80, 0.10);
-            --border-strong: rgba(20, 40, 80, 0.22);
-            --text: #1e2530;
-            --muted: #5c6678;
-            --accent: #3d7ec2;
-            --green: #3a9c5c;
-            --card-shadow: 0 1px 2px rgba(30, 45, 75, 0.06), 0 8px 24px rgba(30, 45, 75, 0.08);
-            --shadow-hover: 0 2px 4px rgba(30, 45, 75, 0.07), 0 12px 32px rgba(30, 45, 75, 0.12);
-            --chip-bg: rgba(255, 255, 255, 0.55);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            background:
-                radial-gradient(700px 500px at 12% 8%, var(--bg-tint1), transparent),
-                radial-gradient(600px 450px at 88% 92%, var(--bg-tint2), transparent),
-                linear-gradient(180deg, var(--bg1), var(--bg2));
-            background-attachment: fixed;
-            color: var(--text);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-            padding: 12px;
-            transition: background 0.4s ease, color 0.4s ease;
-            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
-        }
-
-        header {
-            text-align: center;
-            padding: 16px 0 10px;
-            width: 100%;
-            max-width: 1200px;
-        }
-
-        .title {
-            font-size: clamp(22px, 5vw, 30px);
-            font-weight: 700;
-            margin-bottom: 4px;
-            letter-spacing: -0.3px;
-        }
-
-        .subtitle {
-            color: var(--muted);
-            font-size: clamp(13px, 3vw, 15px);
-        }
-
-        .theme-btn {
-            position: fixed;
-            top: 14px;
-            right: 14px;
-            z-index: 100;
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background: var(--glass);
-            color: var(--text);
-            border: 1px solid var(--border);
-            backdrop-filter: blur(20px) saturate(1.5);
-            -webkit-backdrop-filter: blur(20px) saturate(1.5);
-            font-size: 20px;
-            line-height: 1;
-            cursor: pointer;
-            box-shadow: var(--card-shadow);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
-        }
-        .theme-btn:hover {
-            background: var(--glass-hover);
-            transform: scale(1.08);
-        }
-        .theme-btn:active {
-            transform: scale(0.92);
-        }
-
-        .day-selector {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            padding: 4px 0;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
-            width: 100%;
-            max-width: 1200px;
-        }
-
-        .day-selector button {
-            background: var(--glass);
-            color: var(--text);
-            border: 1px solid var(--border);
-            backdrop-filter: blur(16px) saturate(1.5);
-            -webkit-backdrop-filter: blur(16px) saturate(1.5);
-            border-radius: 999px;
-            padding: 9px 20px;
-            font-weight: 500;
-            font-size: clamp(14px, 3vw, 15px);
-            font-family: inherit;
-            cursor: pointer;
-            transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease;
-            white-space: nowrap;
-        }
-
-        .day-selector button:hover {
-            background: var(--glass-hover);
-        }
-
-        .day-selector button.active {
-            background: var(--glass-active);
-            border-color: var(--border-strong);
-            box-shadow: var(--card-shadow);
-            transform: scale(1.03);
-        }
-
-        body[data-theme="dark"] .day-selector button.active {
-            box-shadow: var(--card-shadow), 0 0 0 1px rgba(127, 181, 232, 0.45);
-        }
-        body[data-theme="light"] .day-selector button.active {
-            box-shadow: var(--card-shadow), 0 0 0 1px rgba(61, 126, 194, 0.35);
-        }
-
-        .schedule {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            width: 100%;
-            max-width: 1200px;
-            padding: 0 4px;
-        }
-
-        .lesson-card {
-            position: relative;
-            background: var(--glass);
-            border: 1px solid var(--border);
-            backdrop-filter: blur(24px) saturate(1.5);
-            -webkit-backdrop-filter: blur(24px) saturate(1.5);
-            border-radius: 20px;
-            padding: 15px 18px;
-            box-shadow: var(--card-shadow);
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-            transition: transform 0.2s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-            animation: cardIn 0.4s ease backwards;
-            overflow: hidden;
-        }
-
-        @keyframes cardIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-
-        .lesson-card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-hover);
-        }
-
-        .lesson-card.active-now {
-            border-color: var(--green);
-        }
-
-        body[data-theme="dark"] .lesson-card.active-now {
-            box-shadow: var(--card-shadow), 0 0 0 1px rgba(121, 201, 143, 0.40), 0 4px 20px rgba(121, 201, 143, 0.12);
-        }
-        body[data-theme="light"] .lesson-card.active-now {
-            box-shadow: var(--card-shadow), 0 0 0 1px rgba(58, 156, 92, 0.35), 0 4px 20px rgba(58, 156, 92, 0.10);
-        }
-
-        .lesson-time {
-            color: var(--muted);
-            font-weight: 600;
-            font-size: clamp(13px, 2.5vw, 14px);
-        }
-
-        .lesson-name {
-            font-size: clamp(17px, 4vw, 21px);
-            font-weight: 600;
-            line-height: 1.3;
-        }
-
-        .lesson-info {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            font-size: clamp(13px, 2.8vw, 14px);
-            color: var(--muted);
-        }
-
-        .lesson-info span {
-            background: var(--chip-bg);
-            border: 1px solid var(--border);
-            border-radius: 999px;
-            padding: 3px 11px;
-        }
-
-        .lesson-hw {
-            font-size: clamp(13px, 2.8vw, 14px);
-            color: var(--accent);
-            line-height: 1.45;
-            background: var(--chip-bg);
-            border-left: 3px solid var(--accent);
-            border-radius: 6px 12px 12px 6px;
-            padding: 8px 12px;
-        }
-
-        .lesson-countdown {
-            font-size: clamp(13px, 3vw, 14px);
-            font-weight: 600;
-            margin-top: 2px;
-            padding: 5px 13px;
-            border-radius: 999px;
-            display: inline-block;
-            width: fit-content;
-        }
-
-        .lesson-countdown.hidden { display: none; }
-
-        .lesson-countdown.before {
-            background: var(--chip-bg);
-            color: var(--accent);
-            border: 1px solid var(--border);
-        }
-
-        .lesson-countdown.during {
-            background: var(--chip-bg);
-            color: var(--green);
-            border: 1px solid var(--border);
-        }
-
-        .lesson-img {
-            margin-top: 6px;
-            border-radius: 12px;
-            max-width: 100%;
-            max-height: 200px;
-            object-fit: cover;
-            cursor: zoom-in;
-            border: 1px solid var(--border);
-            transition: transform 0.2s ease;
-        }
-
-        .lesson-img:hover {
-            transform: scale(1.01);
-        }
-
-        #imgModal {
-            position: fixed;
-            inset: 0;
-            background: rgba(10, 14, 20, 0.82);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            padding: 20px;
-            animation: fadeIn 0.2s ease;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to   { opacity: 1; }
-        }
-
-        #imgModal img {
-            max-width: 90%;
-            max-height: 90vh;
-            border-radius: 16px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
-        }
-
-        #imgModalClose {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            font-size: 24px;
-            cursor: pointer;
-            color: white;
-            background: rgba(255, 255, 255, 0.12);
-            backdrop-filter: blur(10px);
-            width: 44px;
-            height: 44px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            border-radius: 50%;
-            border: 1px solid rgba(255, 255, 255, 0.20);
-            transition: background 0.2s;
-        }
-
-        #imgModalClose:hover {
-            background: rgba(255, 255, 255, 0.22);
-        }
-
-        footer {
-            text-align: center;
-            color: var(--muted);
-            font-size: clamp(12px, 2vw, 13px);
-            margin-top: auto;
-            padding: 16px 0;
-            opacity: 0.75;
-            width: 100%;
-            max-width: 1200px;
-        }
-
-        @media (max-width: 480px) {
-            .lesson-card { padding: 13px 14px; border-radius: 16px; }
-            .day-selector button { padding: 8px 15px; }
-            .theme-btn { top: 10px; right: 10px; width: 40px; height: 40px; font-size: 18px; }
-        }
-    </style>
+<style id="stable-live-answer-row">
+#modal .result-row{grid-area:footer!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:clamp(12px,2vw,28px)!important;width:100%!important;min-width:0!important;margin:0!important}
+#modal .result-controls{order:0!important;display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important}
+#modal .result-controls .question-team{display:flex!important;align-items:center!important;gap:8px!important;margin:0!important;white-space:nowrap!important}
+#modal .result-controls #question-team-select{width:clamp(140px,16vw,220px)!important;min-width:120px!important;max-width:220px!important}
+#modal .result-row #answer{order:1!important;display:block!important;flex:1 1 0!important;min-width:0!important;width:auto!important;margin:0!important;padding:14px 18px!important;text-align:right!important;border-radius:14px!important;font-size:clamp(15px,1.35vw,20px)!important;line-height:1.35!important;background:rgba(13,31,37,.72);border:1px solid rgba(125,181,151,.4);color:#eaf5ee}
+#modal .result-row #answer:not(.show){visibility:hidden!important}
+#modal .result-row #next-question{position:static!important;display:inline-flex!important;flex:0 0 auto!important;min-width:130px!important;margin:0!important;white-space:nowrap!important}
+#modal #next-question.next-correct{background:linear-gradient(135deg,#397c65,#245b4b)!important;border-color:#9bc9ad!important}
+#modal #next-question.next-wrong{background:linear-gradient(135deg,#a94747,#762e36)!important;border-color:#e08b86!important}
+@media(max-width:700px){#modal .result-row{align-items:stretch!important;flex-direction:column!important;gap:10px!important}#modal .result-controls{width:100%!important;flex-wrap:wrap!important}#modal .result-controls .question-team{flex:1 1 auto!important}#modal .result-controls #question-team-select{flex:1 1 120px!important;width:auto!important;min-width:0!important}#modal .result-row #answer{text-align:left!important;width:100%!important}}
+</style>
 </head>
 <body>
-    <button class="theme-btn" id="themeBtn" title="Сменить тему">☀️</button>
+<div class="snow" id="snow"></div>
+<div class="trees left" aria-hidden="true"><div class="tree"><b class="star">★</b><span class="layer"></span><i class="trunk"></i><b class="orn a">🔴</b><b class="orn b">🟡</b><b class="orn c">🔵</b></div></div>
+<div class="trees right" aria-hidden="true"><div class="tree"><b class="star">★</b><span class="layer"></span><i class="trunk"></i><b class="orn a">🔴</b><b class="orn b">🟡</b><b class="orn c">🔵</b></div></div>
+<main>
+ <div class="toolbar">
+  <div class="teams" id="teams">
+   <button class="team" data-team="0"><span class="team-icon">🔵</span><span class="name">КОМАНДА 1</span><span class="points" id="score0">0</span><span class="unit">баллов</span></button>
+   <button class="team" data-team="1"><span class="team-icon">🔴</span><span class="name">КОМАНДА 2</span><span class="points" id="score1">0</span><span class="unit">баллов</span></button>
+   <button class="team" data-team="2"><span class="team-icon">🟡</span><span class="name">КОМАНДА 3</span><span class="points" id="score2">0</span><span class="unit">баллов</span></button>
+  </div>
+  <div class="tools"></div>
+ </div>
+ <div class="board-wrap"><section class="board" id="board"></section></div>
+</main>
+<div class="modal" id="score-modal"><section class="dialog score-dialog"><button class="close" id="score-close" aria-label="Закрыть">×</button><div class="qcat" id="score-team-name">КОМАНДА</div><div class="question score-question">Изменить счёт</div><div class="score-edit"><input id="score-amount" type="number" min="1" step="50" value="100" aria-label="Количество баллов"><button class="action correct" id="score-plus">＋ Начислить</button><button class="action incorrect" id="score-minus">− Снять</button></div></section></div>
+<div class="modal" id="modal"><section class="dialog"><div class="qcat" id="qcat"></div><div class="qvalue" id="qvalue"></div><div class="question" id="question"></div><div class="choice-grid" id="choice-grid"></div><div class="result-row"><div class="result-controls"><div class="question-team"><label for="question-team-select">Команда:</label><select id="question-team-select"></select></div><button type="button" class="action" id="next-question" hidden>Далее</button></div><div class="answer" id="answer" aria-live="polite"></div></div></section></div>
+<script>
+/* =========================================================
+   СИГЕЙМ — НАСТРОЙКИ И СОДЕРЖИМОЕ ИГРЫ
+   Чтобы изменить игру, редактируйте только GAME_DATA ниже:
+   - teams: названия и значки команд;
+   - categories: название темы и массив questions;
+   - у каждого вопроса есть question и answer.
+   В каждой теме должно быть столько вопросов, сколько значений в points.
+   ========================================================= */
+const GAME_DATA = {
+  teams: [
+    { name: "КОМАНДА 1", icon: "🔵" },
+    { name: "КОМАНДА 2", icon: "🔴" },
+    { name: "КОМАНДА 3", icon: "🟡" }
+  ],
+  points: [100, 200, 300, 400, 500],
+  categories: [
+    { name: "🎄 Новогодние традиции", questions: [
+      { question: "Что традиционно украшают игрушками и гирляндами к Новому году?", answer: "Новогоднюю ёлку." },
+      { question: "Как называется салат с картофелем, горошком и майонезом?", answer: "Оливье." },
+      { question: "Какой напиток часто открывают под бой курантов?", answer: "Шампанское или другой праздничный напиток." },
+      { question: "Как называют записку с желанием, которую загадывают под Новый год?", answer: "Новогоднее желание." },
+      { question: "В какой стране появилась традиция украшать рождественскую ёлку?", answer: "В Германии." }
+    ]},
+    { name: "🎅 Сказочные персонажи", questions: [
+      { question: "Кто приносит подарки детям в России на Новый год?", answer: "Дед Мороз." },
+      { question: "Как зовут внучку и помощницу Деда Мороза?", answer: "Снегурочка." },
+      { question: "Какой олень из известной истории прославился красным носом?", answer: "Рудольф." },
+      { question: "Кто помогает Санта-Клаусу готовить подарки?", answer: "Эльфы." },
+      { question: "Как зовут зелёного героя, который пытался украсть Рождество?", answer: "Гринч." }
+    ]},
+    { name: "❄ Зима и природа", questions: [
+      { question: "Как называется замёрзшая вода, падающая с неба кристалликами?", answer: "Снег." },
+      { question: "Сколько лучей обычно у снежинки?", answer: "Шесть." },
+      { question: "Как называется сильный ветер со снегом и плохой видимостью?", answer: "Метель или пурга." },
+      { question: "При какой температуре вода замерзает при нормальном давлении?", answer: "При 0 °C." },
+      { question: "Как называется ледяной нарост, свисающий с крыши?", answer: "Сосулька." }
+    ]},
+    { name: "🎬 Кино и музыка", questions: [
+      { question: "Как называется комедия Эльдара Рязанова про баню и случайную поездку?", answer: "«Ирония судьбы, или С лёгким паром!»" },
+      { question: "Кто исполняет песню «Last Christmas»?", answer: "Wham!" },
+      { question: "Как называется балет Чайковского, который часто связывают с зимними праздниками?", answer: "«Щелкунчик»." },
+      { question: "Какой мультфильм рассказывает о сёстрах Эльзе и Анне?", answer: "«Холодное сердце»." },
+      { question: "В каком фильме звучит песня «Пять минут»?", answer: "«Карнавальная ночь»." }
+    ]},
+  ]
+};
 
-    <header>
-        <div class="title">РАСПИСАШКА</div>
-        <div class="subtitle">9А · Информация может быть неточной</div>
-    </header>
+/* Логика игры — обычно здесь ничего менять не нужно. */
+const $ = id => document.getElementById(id);
+let scores = GAME_DATA.teams.map(() => 0);
+let selectedTeam = 0;
+let editingTeam = 0;
+let usedQuestions = new Set();
+let activeQuestion = null;
 
-    <div class="day-selector" id="daySelector">
-        <button class="active" data-day="Понедельник">Пн</button>
-        <button data-day="Вторник">Вт</button>
-        <button data-day="Среда">Ср</button>
-        <button data-day="Четверг">Чт</button>
-        <button data-day="Пятница">Пт</button>
-    </div>
+function teamLabel(index) {
+  const team = GAME_DATA.teams[index];
+  return team.name;
+}
+function renderScores() {
+  const highestScore = Math.max(...scores);
+  GAME_DATA.teams.forEach((team, index) => {
+    $(`score${index}`).textContent = scores[index];
+  });
+  document.querySelectorAll('.team').forEach((button, index) => {
+    // Подсвечиваем лидера независимо от команды, выбранной для редактирования.
+    button.classList.toggle('leader', highestScore > 0 && scores[index] === highestScore);
+  });
+}
+function buildBoard() {
+  const board = $('board');
+  board.innerHTML = '';
+  GAME_DATA.categories.forEach((category, categoryIndex) => {
+    const heading = document.createElement('button');
+    heading.className = 'category';
+    heading.type = 'button';
+    heading.textContent = category.name;
+    heading.title = 'Нажмите, чтобы сбросить вопросы этой темы';
+    heading.setAttribute('aria-label', `Сбросить тему: ${category.name}`);
+    heading.addEventListener('click', () => resetCategory(categoryIndex));
+    board.append(heading);
 
-    <div class="schedule" id="scheduleList"></div>
+    GAME_DATA.points.forEach((points, questionIndex) => {
+      const key = `${categoryIndex}:${questionIndex}`;
+      const button = document.createElement('button');
+      button.className = 'cell';
+      button.textContent = points;
+      button.disabled = usedQuestions.has(key);
+      button.setAttribute('aria-label', `${category.name}, ${points} баллов`);
+      button.addEventListener('click', () => openQuestion(categoryIndex, questionIndex, key));
+      board.append(button);
+    });
+  });
+}
+function resetCategory(categoryIndex) {
+  const prefix = `${categoryIndex}:`;
+  for (const key of [...usedQuestions]) {
+    if (key.startsWith(prefix)) usedQuestions.delete(key);
+  }
+  buildBoard();
+}
+function openQuestion(categoryIndex, questionIndex, key) {
+  const category = GAME_DATA.categories[categoryIndex];
+  const item = category.questions[questionIndex];
+  const points = GAME_DATA.points[questionIndex];
+  activeQuestion = { categoryIndex, questionIndex, key, team: selectedTeam, points, answered: false };
+  $('question-team-select').innerHTML = GAME_DATA.teams.map((team, index) => `<option value="${index}">${team.name}</option>`).join('');
+  $('question-team-select').value = String(selectedTeam);
+  $('question-team-select').disabled = false;
+  $('qcat').textContent = category.name;
+  $('qvalue').textContent = `${points} баллов`;
+  $('question').textContent = item.question;
+  $('answer').textContent = '';
+  $('answer').classList.remove('show');
+  $('answer').closest('.result-row')?.classList.remove('row-correct', 'row-wrong');
+  $('next-question').hidden = true;
 
-    <div id="imgModal">
-        <div id="imgModalClose">✕</div>
-        <img id="imgModalContent" alt="Увеличенное изображение">
-    </div>
+  // Четыре варианта: правильный ответ и три ответа из той же темы.
+  // Чтобы задать собственные варианты, добавьте в вопрос options: ["...", "...", "...", "..."].
+  let choices = Array.isArray(item.options) && item.options.length === 4
+    ? [...item.options]
+    : [item.answer, ...category.questions
+        .filter((q, i) => i !== questionIndex)
+        .map(q => q.answer)
+        .filter((value, i, all) => all.indexOf(value) === i)
+        .slice(0, 3)];
+  while (choices.length < 4) choices.push(`Вариант ${choices.length + 1}`);
+  choices = choices.slice(0, 4);
+  const correctAnswer = item.answer;
+  if (!choices.includes(correctAnswer)) choices[0] = correctAnswer;
+  // Stable shuffle so the correct answer is not always first.
+  let seed = (categoryIndex + 1) * 31 + (questionIndex + 1) * 17;
+  for (let i = choices.length - 1; i > 0; i--) {
+    seed = (seed * 9301 + 49297) % 233280;
+    const j = seed % (i + 1);
+    [choices[i], choices[j]] = [choices[j], choices[i]];
+  }
+  activeQuestion.correctAnswer = correctAnswer;
+  activeQuestion.choices = choices;
+  activeQuestion.selectedChoice = null;
+  $('choice-grid').innerHTML = choices.map((choice, index) =>
+    `<button type="button" class="choice" data-choice="${index}">${String.fromCharCode(65 + index)}. ${choice}</button>`
+  ).join('');
+  $('choice-grid').querySelectorAll('.choice').forEach(button => {
+    button.addEventListener('click', () => {
+      if (!activeQuestion || activeQuestion.graded) return;
+      activeQuestion.selectedChoice = Number(button.dataset.choice);
+      activeQuestion.team = Number($('question-team-select').value);
+      const chosen = activeQuestion.choices[activeQuestion.selectedChoice];
+      // Пока показываем выбранный вариант в правой части нижней строки,
+      // но проверяем и подсвечиваем его только после нажатия «Далее».
+      $('answer').classList.remove('correct-result', 'wrong-result');
+      $('answer').classList.add('show');
+      $('answer').textContent = `Выбрано: «${chosen}»`;
+      $('next-question').hidden = false;
+      $('next-question').textContent = 'Далее';
+      $('next-question').classList.remove('next-correct', 'next-wrong');
+      $('choice-grid').querySelectorAll('.choice').forEach(b => {
+        b.classList.toggle('selected', b === button);
+      });
+    });
+  });
+  $('modal').classList.add('open');
+}
+function finishQuestion() {
+  if (!activeQuestion) return;
+  usedQuestions.add(activeQuestion.key);
+  activeQuestion = null;
+  $('modal').classList.remove('open');
+  buildBoard();
+  renderScores();
+}
+function openScoreEditor(teamIndex) {
+  editingTeam = teamIndex;
+  selectedTeam = teamIndex;
+  renderScores();
+  $('score-team-name').textContent = teamLabel(teamIndex);
+  $('score-amount').value = 100;
+  $('score-modal').classList.add('open');
+}
+function changeTeamScore(direction) {
+  const amount = Math.floor(Number($('score-amount').value));
+  if (!Number.isFinite(amount) || amount <= 0) return;
+  scores[editingTeam] = Math.max(0, scores[editingTeam] + direction * amount);
+  renderScores();
+  $('score-modal').classList.remove('open');
+}
 
-    <script>
-        const times = [
-            '8:00–8:40', '9:00–9:40', '10:00–10:40',
-            '11:00–11:40', '11:50–12:30', '12:40–13:20', '13:40–14:20'
-        ];
-        const data = {
-            'Понедельник': [
-                { lesson: 'Классный час', room: '35', teacher: 'Виктория Викторовна', hw: '', img: 'img1.jpg' },
-                { lesson: 'Английский язык/Информатика', room: '35/39', teacher: 'Виктория Викторовна/Юлия Сергеевна', hw: '', img: '' },
-                { lesson: 'География', room: '34', teacher: 'Елена Юрьевна', hw: '', img: '' },
-                { lesson: 'Русский Язык', room: '36', teacher: 'Оксана Валерьевна', hw: '', img: '' },
-                { lesson: 'Биология', room: '14', teacher: 'Елена Анатольевна', hw: '', img: '' },
-                { lesson: 'нет', room: '23', teacher: 'Ярчук Сергей Николевич', hw: '', img: '' },
-                { lesson: 'нет', room: '45', teacher: 'Екатерина Сергеевна', hw: '', img: '' }
-            ],
-            'Вторник': [
-                { lesson: 'нет', room: '31', teacher: 'Елена Анатольевна', hw: '', img: '' },
-                { lesson: 'нет', room: '46', teacher: 'Екатерина Сергеевна', hw: '', img: '' },
-                { lesson: 'Литература', room: '36', teacher: 'Оксана Валерьевна', hw: '', img: '' },
-                { lesson: 'Физ-ра', room: 'Б.Зал', teacher: 'Ольга Евгеньевна', hw: '', img: '' },
-                { lesson: 'Биология', room: '46', teacher: 'Елена Анатольевна', hw: '', img: '' },
-                { lesson: 'Литература', room: '36', teacher: 'Оксана Валерьевна', hw: '', img: '' },
-                { lesson: 'География', room: '36', teacher: 'Елена Юрьевна', hw: '', img: '' }
-            ],
-            'Среда': [
-                { lesson: 'нет', room: '46', teacher: 'Екатерина Сергеевна', hw: '', img: '' },
-                { lesson: 'Литература', room: '36', teacher: 'Оксана Валерьевна', hw: '', img: '' },
-                { lesson: 'Химия', room: '28', teacher: 'Варвара Викторовна', hw: '', img: '' },
-                { lesson: 'Общество', room: '23', teacher: 'Игорь Игоревич', hw: '', img: '' },
-                { lesson: 'Коми Яз.', room: '22', teacher: 'Марина Ивановна', hw: '', img: '' },
-                { lesson: 'Англ. Яз', room: '35/30', teacher: 'Виктория Викторовна/Ольга Васильевна', hw: '', img: '' },
-                { lesson: 'нет', room: '29', teacher: 'Сергей Николаевич', hw: '', img: '' }
-            ],
-            'Четверг': [
-                { lesson: 'Информатика/Англ. Яз. ', room: '39/35', teacher: 'Иван Анатольевич/Ольга Васильевна', hw: '', img: '' },
-                { lesson: 'Нет урока', room: '43', teacher: 'Игорь Игоревич', hw: '', img: '' },
-                { lesson: 'Русский', room: '36', teacher: 'Оксана Валерьевна', hw: '', img: '' },
-                { lesson: 'Физ-ра', room: 'Б.Зал', teacher: 'Ольга Евгеньевна', hw: '', img: '' },
-                { lesson: 'Труд', room: '36', teacher: 'Сергей Александрович', hw: '', img: '' }
-            ],
-            'Пятница': [
-                { lesson: 'Англ. Яз', room: '35/49а', teacher: 'Виктория Викторовна/Ольга Васильевна', hw: '', img: '' },
-                { lesson: 'Англ яз', room: '35/49а', teacher: 'Виктория Викторовна/Ольга Васильевна', hw: '', img: '' },
-                { lesson: 'Русский', room: '36', teacher: 'Оксана Валерьевна', hw: '', img: '' },
-                { lesson: 'Химия', room: '46', teacher: 'Варвара Викторовна', hw: '', img: '' },
-                { lesson: 'ОБЗР', room: '45', teacher: '?', hw: '', img: '' },
-                { lesson: 'нет', room: '43', teacher: 'Игорь Игоревич', hw: '', img: '' },
-                { lesson: 'нет', room: '28', teacher: 'Варвара Викторовна', hw: '', img: '' },
-                { lesson: 'нет', room: '46', teacher: 'Екатерина Сергеевна', hw: '', img: '' },
-            ]
-        };
-        const weekDays = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
-        const schoolDays = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница'];
+// Заполняем верхние карточки из GAME_DATA, чтобы названия команд менялись в одном месте.
+$('teams').innerHTML = GAME_DATA.teams.map((team, index) => `
+  <button class="team${index === 0 ? ' active' : ''}" data-team="${index}">
+    <span class="team-icon">${team.icon}</span><span class="name">${team.name}</span>
+    <span class="points" id="score${index}">0</span><span class="unit">баллов</span>
+  </button>`).join('');
+document.querySelectorAll('.team').forEach(button => {
+  button.addEventListener('click', () => openScoreEditor(Number(button.dataset.team)));
+});
+$('next-question').addEventListener('click', () => {
+  if (!activeQuestion || activeQuestion.selectedChoice === null) return;
+  if (!activeQuestion.graded) {
+    const chosen = activeQuestion.choices[activeQuestion.selectedChoice];
+    const isCorrect = chosen === activeQuestion.correctAnswer;
+    activeQuestion.team = Number($('question-team-select').value);
+    selectedTeam = activeQuestion.team;
+    activeQuestion.answered = true;
+    activeQuestion.graded = true;
+    $('choice-grid').querySelectorAll('.choice').forEach(b => {
+      b.disabled = true;
+      const value = activeQuestion.choices[Number(b.dataset.choice)];
+      if (value === activeQuestion.correctAnswer) b.classList.add('correct-choice');
+      else if (Number(b.dataset.choice) === activeQuestion.selectedChoice) b.classList.add('wrong-choice');
+      b.classList.remove('selected');
+    });
+    if (isCorrect) {
+      scores[activeQuestion.team] += activeQuestion.points;
+      renderScores();
+    }
+    $('answer').classList.remove('correct-result', 'wrong-result');
+    $('answer').classList.add(isCorrect ? 'correct-result' : 'wrong-result', 'show');
+    $('answer').closest('.result-row')?.classList.toggle('row-correct', isCorrect);
+    $('answer').closest('.result-row')?.classList.toggle('row-wrong', !isCorrect);
+    $('answer').textContent = isCorrect
+      ? `Выбрано: «${chosen}» — ВЕРНО! Команде «${teamLabel(activeQuestion.team)}» начислено ${activeQuestion.points} баллов.`
+      : `Выбрано: «${chosen}» — НЕВЕРНО. Правильный ответ: «${activeQuestion.correctAnswer}».`;
+    $('next-question').textContent = 'Закрыть';
+    $('next-question').classList.toggle('next-correct', isCorrect);
+    $('next-question').classList.toggle('next-wrong', !isCorrect);
+    $('question-team-select').disabled = true;
+    usedQuestions.add(activeQuestion.key);
+    return;
+  }
+  activeQuestion = null;
+  $('modal').classList.remove('open');
+  buildBoard();
+  renderScores();
+});
+$('modal').addEventListener('click', event => { if (event.target === $('modal')) $('modal').classList.remove('open'); });
+$('score-plus').addEventListener('click', () => changeTeamScore(1));
+$('score-minus').addEventListener('click', () => changeTeamScore(-1));
+$('score-close').addEventListener('click', () => $('score-modal').classList.remove('open'));
+$('score-modal').addEventListener('click', event => { if (event.target === $('score-modal')) $('score-modal').classList.remove('open'); });
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    $('modal').classList.remove('open');
+    $('score-modal').classList.remove('open');
+  }
+});
 
-        const list = document.getElementById('scheduleList');
-        const dayButtons = document.querySelectorAll('#daySelector button');
-        let currentDay = 'Понедельник';
+// Контрастные круглые снежинки поверх интерфейса.
+const snowLayer = $('snow');
+for (let index = 0; index < 145; index++) {
+  const dot = document.createElement('i');
+  dot.className = 'flake';
+  const size = 2.2 + Math.random() * 3.1;
+  dot.style.left = `${Math.random() * 100}%`;
+  dot.style.width = `${size}px`;
+  dot.style.height = `${size}px`;
+  dot.style.animationDuration = `${7 + Math.random() * 11}s`;
+  dot.style.animationDelay = `${-Math.random() * 18}s`;
+  dot.style.opacity = `${0.72 + Math.random() * 0.28}`;
+  dot.style.setProperty('--drift', `${Math.random() * 110 - 55}px`);
+  snowLayer.append(dot);
+}
+buildBoard();
+renderScores();
+</script>
+</body></html>
+<style id="team-selector-replaces-result">
+/* Постоянная нижняя строка: место сообщения о результате занимает выбор команды. */
+#modal .result-row{
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:16px !important;
+  width:100% !important;
+  min-width:0 !important;
+}
+#modal .result-row #answer{
+  display:none !important;
+}
+#modal .result-row .question-team{
+  display:flex !important;
+  flex:1 1 auto !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:12px !important;
+  width:auto !important;
+  min-width:0 !important;
+  margin:0 !important;
+  padding:12px 18px !important;
+  border:1px solid rgba(125,181,151,.55) !important;
+  border-radius:14px !important;
+  background:rgba(13,31,37,.72) !important;
+  color:#e4f2e9 !important;
+  font-size:clamp(15px,1.5vw,20px) !important;
+}
+#modal .result-row .question-team label{white-space:nowrap !important}
+#modal .result-row #question-team-select{
+  flex:0 1 320px !important;
+  width:min(320px,100%) !important;
+  min-width:160px !important;
+  max-width:320px !important;
+  margin:0 !important;
+}
+#modal .result-row #next-question{flex:0 0 auto !important}
+@media(max-width:700px){
+  #modal .result-row{flex-wrap:wrap !important;gap:10px !important}
+  #modal .result-row .question-team{flex:1 1 100% !important;justify-content:space-between !important;padding:10px 12px !important}
+  #modal .result-row #question-team-select{flex:1 1 auto !important;min-width:0 !important;width:auto !important}
+  #modal .result-row #next-question{margin-left:auto !important}
+}
+</style>
 
-        function safeGet(key) {
-            try { return localStorage.getItem(key); } catch (e) { return null; }
-        }
-        function safeSet(key, value) {
-            try { localStorage.setItem(key, value); } catch (e) {}
-        }
+<style id="bottom-row-exact-layout">
+/* Нижняя строка: слева выбранный ответ, справа выбор команды и Далее. */
+#modal .dialog{grid-template-areas:"category points" "prompt points" "answers answers" "footer footer"!important;grid-template-rows:auto auto minmax(0,1fr) auto!important;}
+#modal .result-row{grid-area:footer!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:stretch!important;gap:clamp(12px,2vw,28px)!important;width:100%!important;min-width:0!important;margin:0!important;}
+#modal .result-row #answer{order:0!important;display:flex!important;flex:1 1 0!important;align-items:center!important;justify-content:flex-start!important;width:auto!important;min-width:0!important;min-height:54px!important;margin:0!important;padding:12px 20px!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important;border-radius:14px!important;font-size:clamp(15px,1.35vw,20px)!important;line-height:1.35!important;}
+#modal .result-row #answer:not(.show){visibility:hidden!important;}
+#modal .result-controls{order:1!important;display:flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;width:auto!important;min-width:0!important;}
+#modal .result-controls .question-team{display:flex!important;flex:0 1 auto!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;width:auto!important;margin:0!important;white-space:nowrap!important;}
+#modal .result-controls #question-team-select{width:clamp(140px,15vw,210px)!important;min-width:130px!important;max-width:210px!important;}
+#modal .result-controls #next-question{position:static!important;display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;min-width:130px!important;margin:0!important;white-space:nowrap!important;}
+@media(max-width:700px){
+ #modal .result-row{flex-direction:row!important;align-items:stretch!important;gap:8px!important;}
+ #modal .result-row #answer{flex:1 1 0!important;min-height:88px!important;padding:10px!important;text-align:left!important;font-size:14px!important;}
+ #modal .result-controls{flex:0 0 48%!important;flex-wrap:wrap!important;align-content:center!important;gap:7px!important;}
+ #modal .result-controls .question-team{flex:1 1 100%!important;flex-wrap:wrap!important;gap:4px!important;white-space:normal!important;}
+ #modal .result-controls #question-team-select{width:100%!important;min-width:0!important;max-width:none!important;}
+ #modal .result-controls #next-question{min-width:100%!important;}
+}
+</style>
 
-        const themeBtn = document.getElementById('themeBtn');
+<style id="unified-bottom-row">
+/* Единая нижняя строка: выбранный ответ слева, выбор команды и Далее справа. */
+#modal .result-row{
+  grid-area:footer!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  gap:clamp(12px,1.8vw,24px)!important;
+  width:100%!important;
+  min-width:0!important;
+  padding:10px 14px!important;
+  border:1px solid rgba(125,181,151,.48)!important;
+  border-radius:16px!important;
+  background:rgba(13,31,37,.72)!important;
+  box-sizing:border-box!important;
+}
+#modal .result-row #answer{
+  order:0!important;
+  display:flex!important;
+  flex:1 1 0!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  min-width:0!important;
+  min-height:48px!important;
+  width:auto!important;
+  margin:0!important;
+  padding:8px 10px!important;
+  border:0!important;
+  border-radius:8px!important;
+  background:transparent!important;
+  text-align:left!important;
+  overflow-wrap:anywhere!important;
+}
+#modal .result-row #answer:not(.show){visibility:hidden!important}
+#modal .result-row .result-controls{
+  order:1!important;
+  display:flex!important;
+  flex:0 0 auto!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:12px!important;
+  width:auto!important;
+  min-width:0!important;
+}
+#modal .result-row .question-team{
+  display:flex!important;
+  flex:0 1 auto!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:0!important;
+  width:auto!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+}
+#modal .result-row .question-team label{display:none!important}
+#modal .result-row #question-team-select{
+  width:clamp(145px,16vw,220px)!important;
+  min-width:125px!important;
+  max-width:220px!important;
+  margin:0!important;
+}
+#modal .result-row #next-question{flex:0 0 auto!important;min-width:130px!important;margin:0!important}
+@media(max-width:700px){
+  #modal .result-row{gap:7px!important;padding:7px!important}
+  #modal .result-row #answer{flex:1 1 0!important;min-height:64px!important;padding:6px!important;font-size:13px!important}
+  #modal .result-row .result-controls{flex:0 0 auto!important;gap:6px!important;flex-wrap:wrap!important;max-width:48%!important}
+  #modal .result-row .question-team{width:100%!important}
+  #modal .result-row #question-team-select{width:100%!important;min-width:0!important;max-width:none!important;padding:9px 26px 9px 9px!important;font-size:13px!important}
+  #modal .result-row #next-question{width:100%!important;min-width:0!important;padding:10px 12px!important}
+}
+</style>
 
-        function systemTheme() {
-            return (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)
-                ? 'light' : 'dark';
-        }
+<style id="result-row-feedback-colors">
+/* Вся нижняя панель меняет оформление вместе с результатом ответа. */
+#modal .result-row{
+  transition:background .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+#modal .result-row.row-correct{
+  background:linear-gradient(110deg,rgba(24,105,66,.42),rgba(17,62,47,.88))!important;
+  border:1px solid rgba(105,220,151,.9)!important;
+  box-shadow:0 0 0 1px rgba(105,220,151,.16),0 8px 26px rgba(24,145,82,.18)!important;
+}
+#modal .result-row.row-wrong{
+  background:linear-gradient(110deg,rgba(139,38,47,.48),rgba(70,23,34,.9))!important;
+  border:1px solid rgba(255,112,123,.92)!important;
+  box-shadow:0 0 0 1px rgba(255,112,123,.16),0 8px 26px rgba(180,38,55,.2)!important;
+}
+</style>
 
-        function applyTheme() {
-            const theme = safeGet('raspishka-theme') || systemTheme();
-            document.body.setAttribute('data-theme', theme);
-            themeBtn.textContent = (theme === 'dark') ? '☀️' : '🌙';
-        }
-
-        themeBtn.addEventListener('click', function () {
-            const next = (document.body.getAttribute('data-theme') === 'dark') ? 'light' : 'dark';
-            safeSet('raspishka-theme', next);
-            applyTheme();
-        });
-
-        applyTheme();
-
-        function parseTimeRange(str) {
-            const parts = str.split('–');
-            const toMin = function (t) {
-                const hm = t.split(':');
-                return Number(hm[0]) * 60 + Number(hm[1]);
-            };
-            return { start: toMin(parts[0]), end: toMin(parts[1]) };
-        }
-
-        function formatCountdown(totalSeconds) {
-            if (totalSeconds <= 0) return '0 сек';
-            const m = Math.floor(totalSeconds / 60);
-            const s = totalSeconds % 60;
-            if (m > 0) return m + ' мин ' + (s < 10 ? '0' : '') + s + ' сек';
-            return s + ' сек';
-        }
-
-        function formatCountdownBig(totalSeconds) {
-            if (totalSeconds <= 0) return '0 сек';
-            const d = Math.floor(totalSeconds / 86400);
-            const h = Math.floor((totalSeconds % 86400) / 3600);
-            const m = Math.floor((totalSeconds % 3600) / 60);
-            const s = totalSeconds % 60;
-            const parts = [];
-            if (d > 0) parts.push(d + ' д');
-            if (h > 0) parts.push(h + ' ч');
-            if (m > 0) parts.push(m + ' мин');
-            parts.push(s + ' сек');
-            return parts.join(' ');
-        }
-
-        function getNextSchoolDay(dayName) {
-            const idx = schoolDays.indexOf(dayName);
-            if (idx === -1) return 'Понедельник';
-            if (idx + 1 < schoolDays.length) return schoolDays[idx + 1];
-            return 'Понедельник';
-        }
-
-        function getDayOffset(fromName, toName) {
-            const fromIdx = weekDays.indexOf(fromName);
-            const toIdx = weekDays.indexOf(toName);
-            if (fromIdx === -1 || toIdx === -1) return 1;
-            if (toIdx > fromIdx) return toIdx - fromIdx;
-            return 7 - fromIdx + toIdx;
-        }
-
-        function areLessonsDone(dayName, nowSec) {
-            if (!schoolDays.includes(dayName)) return true;
-            const rows = data[dayName];
-            if (!rows || rows.length === 0) return true;
-            const lastEnd = parseTimeRange(times[rows.length - 1]).end * 60;
-            return nowSec >= lastEnd;
-        }
-
-        function renderDayCards(day) {
-            dayButtons.forEach(function (b) {
-                b.classList.toggle('active', b.dataset.day === day);
-            });
-            list.innerHTML = '';
-
-            data[day].forEach(function (row, i) {
-                const card = document.createElement('div');
-                card.className = 'lesson-card';
-                card.style.animationDelay = (i * 0.05) + 's';
-                card.innerHTML =
-                    '<div class="lesson-time">' + times[i] + '</div>' +
-                    '<div class="lesson-name">' + row.lesson + '</div>' +
-                    '<div class="lesson-info">' +
-                        (row.room ? '<span>Каб. ' + row.room + '</span>' : '') +
-                        (row.teacher ? '<span>' + row.teacher + '</span>' : '') +
-                    '</div>' +
-                    (row.hw ? '<div class="lesson-hw">ДЗ: ' + row.hw + '</div>' : '') +
-                    (row.img ? '<img src="' + row.img + '" class="lesson-img" alt="Иллюстрация к уроку">' : '') +
-                    '<div class="lesson-countdown hidden" id="cd-' + i + '"></div>';
-                list.appendChild(card);
-            });
-            document.querySelectorAll('.lesson-img').forEach(function (img) {
-                img.onclick = function () { openModal(img.src); };
-            });
-        }
-
-        function renderDay(day) {
-            currentDay = day;
-            renderDayCards(day);
-            updateCountdowns();
-        }
-
-        function updateCountdowns() {
-            const now = new Date();
-            const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-            const todayName = weekDays[now.getDay()];
-            const isTodaySchoolDay = schoolDays.includes(todayName);
-            const nextDay = getNextSchoolDay(todayName);
-
-            data[currentDay].forEach(function (_, i) {
-                const el = document.getElementById('cd-' + i);
-                if (el) el.className = 'lesson-countdown hidden';
-                const card = el ? el.closest('.lesson-card') : null;
-                if (card) card.classList.remove('active-now');
-            });
-
-            if (currentDay === todayName && isTodaySchoolDay) {
-                for (let i = 0; i < data[currentDay].length; i++) {
-                    const range = parseTimeRange(times[i]);
-                    const startSec = range.start * 60;
-                    const endSec = range.end * 60;
-                    const el = document.getElementById('cd-' + i);
-                    if (!el) continue;
-                    const card = el.closest('.lesson-card');
-
-                    if (nowSec >= startSec && nowSec < endSec) {
-                        el.className = 'lesson-countdown during';
-                        el.textContent = 'До конца урока: ' + formatCountdown(endSec - nowSec);
-                        if (card) card.classList.add('active-now');
-                        return;
-                    } else if (nowSec < startSec) {
-                        el.className = 'lesson-countdown before';
-                        el.textContent = 'До начала урока: ' + formatCountdown(startSec - nowSec);
-                        return;
-                    }
-                }
-                return;
-            }
-
-            if (currentDay === nextDay) {
-                const todayDone = !isTodaySchoolDay || areLessonsDone(todayName, nowSec);
-                if (todayDone) {
-                    const offset = getDayOffset(todayName, currentDay);
-                    const firstStart = parseTimeRange(times[0]).start * 60;
-                    const targetSec = offset * 86400 + firstStart - nowSec;
-                    const el = document.getElementById('cd-0');
-                    if (el) {
-                        el.className = 'lesson-countdown before';
-                        el.textContent = 'До начала урока: ' + formatCountdownBig(targetSec);
-                    }
-                }
-            }
-        }
-
-        const modal = document.getElementById('imgModal');
-        const modalImg = document.getElementById('imgModalContent');
-        const modalClose = document.getElementById('imgModalClose');
-
-        function openModal(src) {
-            modalImg.src = src;
-            modal.style.display = 'flex';
-        }
-
-        modalClose.onclick = function () {
-            modal.style.display = 'none';
-            modalImg.removeAttribute('src');
-        };
-        modal.onclick = function (e) {
-            if (e.target === modal) {
-                modal.style.display = 'none';
-                modalImg.removeAttribute('src');
-            }
-        };
-
-        dayButtons.forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                renderDay(btn.dataset.day);
-            });
-        });
-
-        (function () {
-            const now0 = new Date();
-            const todayName = weekDays[now0.getDay()];
-            const nowSec = now0.getHours() * 3600 + now0.getMinutes() * 60;
-            if (schoolDays.includes(todayName)) {
-                renderDay(areLessonsDone(todayName, nowSec) ? getNextSchoolDay(todayName) : todayName);
-            } else {
-                renderDay('Понедельник');
-            }
-        })();
-
-        setInterval(updateCountdowns, 1000);
-    </script>
-</body>
-</html>
+<style id="remove-selected-team-highlight">
+/* Выбранная для начисления команда не получает отдельную подсветку.
+   Золотистое оформление .leader остаётся только у команды с наибольшим счётом. */
+.team.active{
+  border:1px solid #314851!important;
+  background:linear-gradient(145deg,#1d303a,#14242d)!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.18)!important;
+  padding:16px clamp(14px,2vw,28px)!important;
+}
+@media(max-width:760px){
+  .team.active{padding:8px 13px!important}
+}
+</style>
